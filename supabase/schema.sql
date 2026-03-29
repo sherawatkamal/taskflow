@@ -142,7 +142,12 @@ alter table public.comments enable row level security;
 create policy "Users can manage comments on their tasks"
   on public.comments
   for all
-  using (auth.uid() = user_id)
+  using (
+    exists (
+      select 1 from public.tasks t
+      where t.id = task_id and t.user_id = auth.uid()
+    )
+  )
   with check (auth.uid() = user_id);
 
 create index comments_task_id_idx on public.comments(task_id);
@@ -165,7 +170,12 @@ alter table public.activity_log enable row level security;
 create policy "Users can view activity for their tasks"
   on public.activity_log
   for all
-  using (auth.uid() = user_id)
+  using (
+    exists (
+      select 1 from public.tasks t
+      where t.id = task_id and t.user_id = auth.uid()
+    )
+  )
   with check (auth.uid() = user_id);
 
 create index activity_log_task_id_idx on public.activity_log(task_id);

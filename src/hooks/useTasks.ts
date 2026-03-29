@@ -168,8 +168,12 @@ export function useTasks(userId: string | null) {
     // Optimistic update
     setTasks(prev => prev.map(t => t.id === id ? { ...t, status: newStatus } : t))
 
-    await updateTask(id, { status: newStatus })
-  }, [updateTask])
+    // Assign position at end of target column
+    const targetColumnTasks = tasks.filter(t => t.id !== id && t.status === newStatus)
+    const position = targetColumnTasks.length
+
+    await updateTask(id, { status: newStatus, position })
+  }, [updateTask, tasks])
 
   const deleteTask = useCallback(async (id: string) => {
     if (!userId) throw new Error('Not authenticated')
